@@ -1,1 +1,5 @@
-"""SQLAlchemy ORM models package (tables reserved for future milestones)."""
+"""SQLAlchemy ORM models package."""
+
+from app.models.traffic import TrafficDataset
+
+__all__ = ["TrafficDataset"]

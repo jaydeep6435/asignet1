@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 from app.core.logging import get_logger
+from app.database.base import Base
 
 logger = get_logger(__name__)
 
@@ -40,6 +41,13 @@ def get_db() -> Generator[Session, None, None]:
         yield db
     finally:
         db.close()
+
+
+def init_db() -> None:
+    """Import ORM models and create database tables if they do not exist."""
+    import app.models  # noqa: F401
+
+    Base.metadata.create_all(bind=engine)
 
 
 def check_database_connection(db: Session) -> bool:

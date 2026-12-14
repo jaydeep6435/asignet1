@@ -2,9 +2,13 @@
 
 import json
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_RAW_DATA_DIR = str(PROJECT_ROOT / "data" / "raw")
 
 
 class Settings(BaseSettings):
@@ -35,6 +39,26 @@ class Settings(BaseSettings):
         default="http://localhost:5173,http://127.0.0.1:5173",
         description="Comma-separated or JSON array of allowed CORS origins",
     )
+
+    raw_data_dir: str = Field(
+        default=DEFAULT_RAW_DATA_DIR,
+        description="Directory where validated raw traffic uploads are stored",
+    )
+    max_upload_size_mb: int = Field(
+        default=100,
+        ge=1,
+        description="Maximum allowed upload file size in megabytes",
+    )
+    upload_chunk_size_bytes: int = Field(
+        default=1024 * 1024,
+        ge=1024,
+        description="Streaming buffer size in bytes for file uploads",
+    )
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        """Return maximum allowed upload size in bytes."""
+        return self.max_upload_size_mb * 1024 * 1024
 
     @property
     def cors_origins_list(self) -> list[str]:

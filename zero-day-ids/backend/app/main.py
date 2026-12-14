@@ -10,6 +10,7 @@ from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import get_logger, setup_logging
+from app.database.session import init_db
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -19,6 +20,7 @@ logger = get_logger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     """Handle application startup and shutdown lifecycle events."""
+    init_db()
     logger.info(
         "Starting %s v%s in '%s' environment",
         settings.app_name,
