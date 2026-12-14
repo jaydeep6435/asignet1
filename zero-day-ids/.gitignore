@@ -1,0 +1,74 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# SQLite Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Datasets, PCAPs, Model Weights & Large Artifacts
+*.pcap
+*.pcapng
+*.cap
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.pt
+*.pth
+*.onnx
+*.bin
+*.ckpt
+*.safetensors
+*.h5
+*.hdf5
+*.pkl
+*.joblib
+*.npy
+*.npz
+
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/samples/*
+!data/samples/.gitkeep
+
+models/checkpoints/*
+!models/checkpoints/.gitkeep
+models/embeddings/*
+!models/embeddings/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
