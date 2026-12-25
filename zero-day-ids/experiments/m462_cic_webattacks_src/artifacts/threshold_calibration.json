@@ -1,0 +1,22 @@
+{
+  "actual_val_false_rejection_rate": 0.04976244061015254,
+  "calibrated_at": "2026-12-20T05:07:36.248419+00:00",
+  "calibration_classes": [
+    "BENIGN",
+    "Web Attack \u2013 Brute Force",
+    "Web Attack \u2013 XSS"
+  ],
+  "experiment_id": "m462_cic_webattacks_src",
+  "inequality": "max_similarity < threshold",
+  "normal_classes_resolved": [
+    "BENIGN"
+  ],
+  "normal_labels_configured": [
+    "BENIGN"
+  ],
+  "num_calibration_samples": 3999,
+  "schema_version": "1.0.0",
+  "target_false_rejection_rate": 0.05,
+  "threshold": 0.1407499462366104,
+  "withheld_classes_excluded": []
+}

@@ -1,9 +1,9 @@
-"""Database engine, session factory, and FastAPI session dependency."""
 
+import sqlite3
 from collections.abc import Generator
 from typing import Any
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -13,13 +13,29 @@ from app.database.base import Base
 
 logger = get_logger(__name__)
 
+@event.listens_for(Engine, "connect")
+def _enable_sqlite_foreign_keys_on_connect(
+    dbapi_connection: Any,
+    _connection_record: Any,
+) -> None:
+    if isinstance(dbapi_connection, sqlite3.Connection):
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("PRAGMA foreign_keys=ON")
+        finally:
+            cursor.close()
+
+def enable_sqlite_foreign_keys(target_engine: Engine) -> bool:
+    if target_engine.dialect.name != "sqlite":
+        return False
+    with target_engine.connect() as conn:
+        res = conn.execute(text("PRAGMA foreign_keys")).scalar()
+        return bool(res)
 
 def _build_engine_kwargs(database_url: str) -> dict[str, Any]:
-    """Return SQLAlchemy engine keyword arguments appropriate for the backend."""
     if database_url.startswith("sqlite"):
         return {"connect_args": {"check_same_thread": False}}
     return {"pool_pre_ping": True}
-
 
 settings = get_settings()
 engine = create_engine(
@@ -33,25 +49,38 @@ SessionLocal = sessionmaker(
     bind=engine,
 )
 
-
 def get_db() -> Generator[Session, None, None]:
-    """Yield a database session and ensure it is closed after the request."""
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
+def get_session_factory() -> sessionmaker[Session]:
+    return SessionLocal
+
+def _ensure_soft_delete_columns() -> None:
+    if engine.dialect.name != "sqlite":
+        return
+    with engine.begin() as conn:
+        cols = {
+            row[1]
+            for row in conn.execute(text("PRAGMA table_info(traffic_datasets)")).fetchall()
+        }
+        if cols:
+            if "deleted_at" not in cols:
+                conn.execute(text("ALTER TABLE traffic_datasets ADD COLUMN deleted_at DATETIME"))
+            if "deletion_reason" not in cols:
+                conn.execute(text("ALTER TABLE traffic_datasets ADD COLUMN deletion_reason VARCHAR(255)"))
 
 def init_db() -> None:
-    """Import ORM models and create database tables if they do not exist."""
-    import app.models  # noqa: F401
+    import importlib
 
+    importlib.import_module("app.models")
     Base.metadata.create_all(bind=engine)
-
+    _ensure_soft_delete_columns()
 
 def check_database_connection(db: Session) -> bool:
-    """Verify the database responds to a lightweight connectivity query."""
     try:
         db.execute(text("SELECT 1"))
         return True

@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-20T05:06:04.867647+00:00",
+  "error_message": null,
+  "experiment_id": "m462_cic_webattacks_src",
+  "experiment_name": "m462_candidate_a_webattacks_to_ddos",
+  "metadata": {
+    "baseline_artifacts_dir": "artifacts",
+    "best_metric": 3.243150472640991,
+    "completed_epochs": 10,
+    "global_step": 10,
+    "selected_checkpoint": "best.pt",
+    "skipped_stages": {
+      "stage_a_zero_day_discovery": "NO_WITHHELD_CLASSES_CONFIGURED",
+      "stage_b_adaptation": "NO_WITHHELD_CLASSES_CONFIGURED"
+    },
+    "stopped_early": false,
+    "threshold": 0.1407499462366104,
+    "window_selected_flows": 20000
+  },
+  "status": "completed",
+  "updated_at": "2026-12-20T05:07:37.806011+00:00"
+}

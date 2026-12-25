@@ -1,4 +1,3 @@
-"""Centralized logging configuration for Zero-Day IDS."""
 
 import logging
 import sys
@@ -6,9 +5,7 @@ import sys
 LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
-
 def setup_logging(log_level: str = "INFO") -> None:
-    """Configure root and application loggers consistently."""
     level = getattr(logging, log_level.upper(), logging.INFO)
 
     formatter = logging.Formatter(fmt=LOG_FORMAT, datefmt=DATE_FORMAT)
@@ -28,7 +25,5 @@ def setup_logging(log_level: str = "INFO") -> None:
         uv_logger.addHandler(stream_handler)
         uv_logger.propagate = False
 
-
 def get_logger(name: str) -> logging.Logger:
-    """Return a named logger."""
     return logging.getLogger(name)

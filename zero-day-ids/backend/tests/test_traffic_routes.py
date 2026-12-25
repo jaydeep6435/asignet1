@@ -1,4 +1,3 @@
-"""Isolated tests for Milestone 2.1 traffic upload and dataset listing endpoints."""
 
 from collections.abc import Generator
 from pathlib import Path
@@ -13,6 +12,7 @@ from app.core.config import Settings, get_settings
 from app.database.base import Base
 from app.database.session import get_db
 from app.main import app
+from app.ml.dataset_profiles import UNSW_NB15_RAW_HEADERS
 from app.models.traffic import TrafficDataset
 
 VALID_PCAP_BYTES = b"\xd4\xc3\xb2\xa1\x02\x00\x04\x00" + (b"\x00" * 16) + b"\x01\x02\x03\x04"
@@ -24,12 +24,10 @@ VALID_PCAPNG_BYTES = (
 )
 VALID_CSV_BYTES = b"src_ip,dst_ip,protocol,bytes\n192.168.1.10,10.0.0.5,TCP,512\n"
 
-
 @pytest.fixture()
 def isolated_env(
     tmp_path: Path,
 ) -> Generator[tuple[TestClient, Path, sessionmaker[Session]], None, None]:
-    """Provide a TestClient wired to an isolated SQLite DB and temporary raw directory."""
     raw_dir = tmp_path / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     db_path = tmp_path / "test_traffic.db"
@@ -64,11 +62,9 @@ def isolated_env(
     app.dependency_overrides.clear()
     engine.dispose()
 
-
 def test_valid_pcap_upload_and_db_record(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Valid PCAP upload returns 201, stores file safely, and persists DB metadata."""
     client, raw_dir, session_factory = isolated_env
 
     response = client.post(
@@ -95,11 +91,9 @@ def test_valid_pcap_upload_and_db_record(
         assert record.filename == "capture_01.pcap"
         assert record.stored_path == stored_files[0].name
 
-
 def test_valid_pcapng_upload(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Valid PCAPNG upload returns 201 and registers file_type=pcapng."""
     client, raw_dir, _ = isolated_env
 
     response = client.post(
@@ -110,11 +104,9 @@ def test_valid_pcapng_upload(
     assert response.json()["file_type"] == "pcapng"
     assert len(list(raw_dir.iterdir())) == 1
 
-
 def test_valid_csv_upload(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Valid CSV upload returns 201 and registers file_type=csv."""
     client, raw_dir, _ = isolated_env
 
     response = client.post(
@@ -125,11 +117,9 @@ def test_valid_csv_upload(
     assert response.json()["file_type"] == "csv"
     assert len(list(raw_dir.iterdir())) == 1
 
-
 def test_unsupported_extension_rejected(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Unsupported file extensions are rejected with 400 and leave no files on disk."""
     client, raw_dir, _ = isolated_env
 
     response = client.post(
@@ -140,11 +130,9 @@ def test_unsupported_extension_rejected(
     assert response.json()["error"] == "UNSUPPORTED_FILE_TYPE"
     assert list(raw_dir.iterdir()) == []
 
-
 def test_empty_file_rejected(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Empty files are rejected with 400 and leave no partial files on disk."""
     client, raw_dir, _ = isolated_env
 
     response = client.post(
@@ -155,11 +143,9 @@ def test_empty_file_rejected(
     assert response.json()["error"] == "EMPTY_FILE"
     assert list(raw_dir.iterdir()) == []
 
-
 def test_oversized_file_rejected_and_cleaned_up(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Files exceeding MAX_UPLOAD_SIZE_MB are rejected with 413 and cleaned up."""
     client, raw_dir, _ = isolated_env
     oversized_payload = VALID_PCAP_BYTES + (b"A" * (1024 * 1024 + 128))
 
@@ -171,11 +157,9 @@ def test_oversized_file_rejected_and_cleaned_up(
     assert response.json()["error"] == "FILE_TOO_LARGE"
     assert list(raw_dir.iterdir()) == []
 
-
 def test_invalid_pcap_signature_rejected(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Files with .pcap extension but invalid magic bytes are rejected with 400."""
     client, raw_dir, _ = isolated_env
 
     response = client.post(
@@ -186,11 +170,9 @@ def test_invalid_pcap_signature_rejected(
     assert response.json()["error"] == "INVALID_PCAP_SIGNATURE"
     assert list(raw_dir.iterdir()) == []
 
-
 def test_invalid_pcapng_signature_rejected(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Files with .pcapng extension but invalid SHB magic are rejected with 400."""
     client, raw_dir, _ = isolated_env
 
     response = client.post(
@@ -201,11 +183,9 @@ def test_invalid_pcapng_signature_rejected(
     assert response.json()["error"] == "INVALID_PCAPNG_SIGNATURE"
     assert list(raw_dir.iterdir()) == []
 
-
 def test_invalid_csv_content_rejected(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Binary or header-only files disguised as .csv are rejected with 400."""
     client, raw_dir, _ = isolated_env
 
     binary_resp = client.post(
@@ -223,11 +203,9 @@ def test_invalid_csv_content_rejected(
     assert header_only_resp.json()["error"] == "INVALID_CSV_FORMAT"
     assert list(raw_dir.iterdir()) == []
 
-
 def test_duplicate_upload_returns_409_without_duplicate_file_or_record(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """Uploading the same file hash twice returns 409 and avoids duplicate storage."""
     client, raw_dir, session_factory = isolated_env
 
     first = client.post(
@@ -247,11 +225,9 @@ def test_duplicate_upload_returns_409_without_duplicate_file_or_record(
     with session_factory() as db:
         assert db.query(TrafficDataset).count() == 1
 
-
 def test_dataset_listing_returns_registered_records(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """GET /api/v1/traffic/datasets returns uploaded datasets without internal paths."""
     client, _, _ = isolated_env
 
     client.post(
@@ -272,11 +248,9 @@ def test_dataset_listing_returns_registered_records(
     assert filenames == {"one.pcap", "two.csv"}
     assert all("stored_path" not in item for item in payload["datasets"])
 
-
 def test_partial_file_cleanup_on_db_commit_failure(
     isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
 ) -> None:
-    """If DB persistence fails after writing to disk, the file is removed."""
     client, raw_dir, _ = isolated_env
 
     with patch.object(Session, "commit", side_effect=RuntimeError("Simulated DB failure")):
@@ -287,3 +261,82 @@ def test_partial_file_cleanup_on_db_commit_failure(
 
     assert response.status_code == 500
     assert list(raw_dir.iterdir()) == []
+
+def test_cic_ids2017_cp1252_csv_upload_succeeds_with_profile_and_rejects_binary(
+    isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
+) -> None:
+    client, raw_dir, _ = isolated_env
+    cic_bytes = (
+        "Source IP,Destination IP,Protocol,Flow Duration,Total Fwd Packets,"
+        "Total Backward Packets,Total Length of Fwd Packets,Total Length of Bwd Packets,Label\n"
+        "192.168.10.5,172.16.0.1,TCP,1000,2,1,120,60,Web Attack \u2013 Brute Force\n"
+    ).encode("cp1252")
+    assert b"\x96" in cic_bytes
+
+    resp_default = client.post(
+        "/api/v1/traffic/upload",
+        files={"file": ("cic.csv", cic_bytes, "text/csv")},
+    )
+    assert resp_default.status_code == 400
+    assert resp_default.json()["error"] == "INVALID_CSV_FORMAT"
+    assert "encoding" in resp_default.json()["message"].lower()
+
+    resp_profile = client.post(
+        "/api/v1/traffic/upload?dataset_profile=cic_ids2017_traffic_labelling",
+        files={"file": ("cic.csv", cic_bytes, "text/csv")},
+    )
+    assert resp_profile.status_code == 201
+    assert resp_profile.json()["file_type"] == "csv"
+
+    cic_bytes_2 = cic_bytes.replace(b"172.16.0.1", b"172.16.0.2")
+    resp_enc = client.post(
+        "/api/v1/traffic/upload?encoding=cp1252",
+        files={"file": ("cic2.csv", cic_bytes_2, "text/csv")},
+    )
+    assert resp_enc.status_code == 201
+
+    resp_binary = client.post(
+        "/api/v1/traffic/upload?dataset_profile=cic_ids2017_traffic_labelling",
+        files={"file": ("binary.csv", b"col1,col2\n\x00\x01\xff\xfe,abc\n", "text/csv")},
+    )
+    assert resp_binary.status_code == 400
+    assert resp_binary.json()["error"] == "INVALID_CSV_FORMAT"
+    assert "binary" in resp_binary.json()["message"].lower()
+    assert len(list(raw_dir.iterdir())) == 2
+
+def test_unsw_headerless_one_row_upload_and_invalid_profile_handling(
+    isolated_env: tuple[TestClient, Path, sessionmaker[Session]],
+) -> None:
+    client, raw_dir, _ = isolated_env
+    single_unsw_row = ",".join(
+        ["175.45.176.0", "13284", "149.171.126.18", "80", "tcp"]
+        + ["0"] * (len(UNSW_NB15_RAW_HEADERS) - 7)
+        + ["", "0"]
+    )
+    resp_ok = client.post(
+        "/api/v1/traffic/upload?dataset_profile=unsw_nb15_raw",
+        files={"file": ("UNSW-NB15_1.csv", (single_unsw_row + "\n").encode("utf-8"), "text/csv")},
+    )
+    assert resp_ok.status_code == 201
+
+    resp_no_data = client.post(
+        "/api/v1/traffic/upload",
+        files={"file": ("header_only.csv", (single_unsw_row + "\n").encode("utf-8"), "text/csv")},
+    )
+    assert resp_no_data.status_code == 400
+    assert resp_no_data.json()["error"] == "INVALID_CSV_FORMAT"
+
+    resp_bad_prof = client.post(
+        "/api/v1/traffic/upload?dataset_profile=nonexistent_profile",
+        files={"file": ("x.csv", VALID_CSV_BYTES, "text/csv")},
+    )
+    assert resp_bad_prof.status_code == 400
+    assert resp_bad_prof.json()["error"] == "INVALID_DATASET_PROFILE"
+    assert len(list(raw_dir.iterdir())) == 1
+
+def test_upload_max_size_defaults_to_500mb_and_remains_configurable() -> None:
+    default_settings = Settings()
+    assert default_settings.max_upload_size_mb == 500
+    assert default_settings.max_upload_size_bytes == 500 * 1024 * 1024
+    custom_settings = Settings(max_upload_size_mb=250)
+    assert custom_settings.max_upload_size_bytes == 250 * 1024 * 1024

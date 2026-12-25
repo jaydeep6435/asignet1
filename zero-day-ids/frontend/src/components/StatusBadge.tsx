@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 
-type BadgeVariant = "success" | "warning" | "error" | "info" | "neutral";
+export type BadgeVariant =
+  | "success"
+  | "warning"
+  | "error"
+  | "info"
+  | "violet"
+  | "cyan"
+  | "neutral";
 
 interface StatusBadgeProps {
   variant: BadgeVariant;
@@ -10,24 +17,23 @@ interface StatusBadgeProps {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  success:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  warning:
-    "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  error:
-    "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  info:
-    "border-sky-500/30 bg-sky-500/10 text-sky-300",
-  neutral:
-    "border-slate-700 bg-slate-800/70 text-slate-300",
+  success: "border-[#557568]/30 bg-[#557568]/12 text-[#263C33] backdrop-blur-md",
+  warning: "border-[#B49A69]/35 bg-[#B49A69]/15 text-[#6B5733] backdrop-blur-md",
+  error: "border-[#986D70]/35 bg-[#986D70]/14 text-[#634144] backdrop-blur-md",
+  info: "border-[#263C33]/25 bg-[#DCE3DA]/55 text-[#263C33] backdrop-blur-md",
+  violet: "border-[#6D766F]/30 bg-[#EFECE3]/80 text-[#333A35] backdrop-blur-md",
+  cyan: "border-[#557568]/30 bg-[#DCE3DA]/45 text-[#263C33] backdrop-blur-md",
+  neutral: "border-white/75 bg-[#F7F5EF]/70 text-[#4B5951] backdrop-blur-md",
 };
 
 const DOT_CLASSES: Record<BadgeVariant, string> = {
-  success: "bg-emerald-400",
-  warning: "bg-amber-400",
-  error: "bg-rose-400",
-  info: "bg-sky-400 animate-pulse",
-  neutral: "bg-slate-400",
+  success: "bg-success",
+  warning: "bg-warning",
+  error: "bg-critical",
+  info: "bg-primary",
+  violet: "bg-violet",
+  cyan: "bg-cyan",
+  neutral: "bg-ink-3",
 };
 
 export function StatusBadge({
@@ -38,10 +44,13 @@ export function StatusBadge({
 }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${VARIANT_CLASSES[variant]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${VARIANT_CLASSES[variant]}`}
     >
       {dot && (
-        <span className={`h-1.5 w-1.5 rounded-full ${DOT_CLASSES[variant]}`} />
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${DOT_CLASSES[variant]}`}
+          aria-hidden="true"
+        />
       )}
       {icon}
       <span>{label}</span>

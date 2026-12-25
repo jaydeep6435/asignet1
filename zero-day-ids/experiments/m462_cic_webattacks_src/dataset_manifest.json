@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-20T05:06:04.867647+00:00",
+  "dataset_id": 1,
+  "environment": {
+    "networkx": "3.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "scikit_learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "torch_cuda_available": "False",
+    "torch_geometric": "2.8.1"
+  },
+  "experiment_id": "m462_cic_webattacks_src",
+  "graph_id": 1,
+  "split_counts": {
+    "pretrain_edges": 12000,
+    "val_edges": 3999
+  },
+  "split_seed": 42,
+  "withheld_attack_classes": [],
+  "zero_day_protocol": "strict_unseen"
+}

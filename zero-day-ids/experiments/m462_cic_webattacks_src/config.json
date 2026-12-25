@@ -1,0 +1,42 @@
+{
+  "augmentation": {
+    "edge_dropout_p": 0.1,
+    "edge_feature_mask_p": 0.15,
+    "enable_feature_noise": false,
+    "feature_noise_std": 0.0,
+    "node_feature_mask_p": 0.1
+  },
+  "dataset_id": 1,
+  "device": "cpu",
+  "experiment_name": "m462_candidate_a_webattacks_to_ddos",
+  "graph_id": 1,
+  "hyperparameters": {
+    "attn_dropout": 0.1,
+    "beta": true,
+    "dataset_profile": "cic_ids2017_traffic_labelling",
+    "dropout": 0.1,
+    "early_stopping_min_delta": 0.0001,
+    "early_stopping_patience": 5,
+    "edge_dim": 25,
+    "edge_hidden_dim": 64,
+    "embedding_dim": 64,
+    "epochs": 10,
+    "grad_clip_norm": 1.0,
+    "heads": 4,
+    "hidden_dim": 64,
+    "is_db_registered": false,
+    "learning_rate": 0.001,
+    "max_negatives": 128,
+    "node_dim": 8,
+    "num_layers": 2,
+    "proj_dim": 64,
+    "source_mode": "local_file",
+    "temperature": 0.2,
+    "use_scheduler": true,
+    "weight_decay": 0.0001
+  },
+  "seed": 42,
+  "split_seed": 42,
+  "withheld_attack_classes": [],
+  "zero_day_protocol": "strict_unseen"
+}

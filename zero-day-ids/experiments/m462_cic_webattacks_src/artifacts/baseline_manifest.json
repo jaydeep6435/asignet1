@@ -1,0 +1,257 @@
+{
+  "artifacts": {
+    "graph_preprocessor": {
+      "filename": "graph_preprocessor.joblib",
+      "sha256": "bdc2bd896e82dfdbaed7f5a56b9ed8a9ec70bc4420868bee9f0769c2b59b26bd",
+      "size_bytes": 3575
+    },
+    "prototype_bank": {
+      "filename": "prototype_bank.pt",
+      "sha256": "c78b6cdedbf3fca1ec2c3359156cdf21a094b9c58bdb9113e90f8bef6b0250b0",
+      "size_bytes": 2650
+    },
+    "threshold_calibration": {
+      "filename": "threshold_calibration.json",
+      "sha256": "a829aa7f5075bd58521e436d640b25c8ff27f41d188bd61c6c6958b1123ca669",
+      "size_bytes": 611
+    }
+  },
+  "calibration_summary": {
+    "actual_val_false_rejection_rate": 0.04976244061015254,
+    "calibration_classes": [
+      "BENIGN",
+      "Web Attack \u2013 Brute Force",
+      "Web Attack \u2013 XSS"
+    ],
+    "inequality": "max_similarity < threshold",
+    "normal_classes_resolved": [
+      "BENIGN"
+    ],
+    "num_calibration_samples": 3999,
+    "target_false_rejection_rate": 0.05,
+    "threshold": 0.1407499462366104
+  },
+  "checkpoint_provenance": {
+    "best_checkpoint_available": true,
+    "best_val_loss": 3.243150472640991,
+    "checkpoint_epoch": 9,
+    "checkpoint_global_step": 10,
+    "checkpoint_schema_version": "1.0",
+    "last_checkpoint_available": true,
+    "selected_checkpoint_filename": "best.pt",
+    "selected_checkpoint_reason": "BEST_VALIDATION_CONTRASTIVE_LOSS",
+    "selected_checkpoint_sha256": "a8fa2aa498f319f36790ea4fc321969abec54fc694fe3cdc16554329bc13f723",
+    "selected_checkpoint_size_bytes": 1321899
+  },
+  "created_at": "2026-12-20T05:07:36.692923+00:00",
+  "dataset_source": {
+    "canonical_input_rows": 170366,
+    "canonical_skipped_rows": 0,
+    "canonical_valid_rows": 170366,
+    "dataset_profile": "cic_ids2017_traffic_labelling",
+    "is_db_registered": false,
+    "label_column": " Label",
+    "registry_surrogate_dataset_id": 1,
+    "registry_surrogate_graph_id": 1,
+    "source_filename": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "source_mode": "local_file",
+    "source_sha256": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "source_size_bytes": 92030223,
+    "surrogate_ids_for_registry_contract_only": true
+  },
+  "evaluation_summary": {
+    "benchmark_disclaimer": "Metrics reflect the selected local CSV or synthetic fixture window only and must not be reported as full-dataset CIC-IDS2017 or UNSW-NB15 benchmark results unless run on full official data.",
+    "skipped_stages": {
+      "stage_a_zero_day_discovery": "NO_WITHHELD_CLASSES_CONFIGURED",
+      "stage_b_adaptation": "NO_WITHHELD_CLASSES_CONFIGURED"
+    },
+    "stage_a": {
+      "reason": "NO_WITHHELD_CLASSES_CONFIGURED",
+      "status": "SKIPPED"
+    },
+    "stage_b": {
+      "reason": "NO_WITHHELD_CLASSES_CONFIGURED",
+      "status": "SKIPPED"
+    },
+    "validation_origin": "local_csv_offline_pipeline"
+  },
+  "experiment_id": "m462_cic_webattacks_src",
+  "experiment_name": "m462_candidate_a_webattacks_to_ddos",
+  "feature_schema": {
+    "edge_dim": 25,
+    "edge_feature_names": [
+      "protocol_OTHER_0",
+      "protocol_TCP",
+      "protocol_UDP",
+      "protocol___UNKNOWN__",
+      "flow_duration_sec",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_bytes",
+      "bwd_bytes",
+      "total_packets",
+      "total_bytes",
+      "pkt_len_min",
+      "pkt_len_max",
+      "pkt_len_mean",
+      "pkt_len_std",
+      "iat_min",
+      "iat_max",
+      "iat_mean",
+      "iat_std",
+      "syn_count",
+      "ack_count",
+      "fin_count",
+      "rst_count",
+      "psh_count",
+      "urg_count"
+    ],
+    "fitted_edge_count": 12000,
+    "fitted_node_count": 1113,
+    "node_dim": 8,
+    "node_feature_names": [
+      "out_flow_count",
+      "in_flow_count",
+      "out_bytes_total",
+      "in_bytes_total",
+      "out_packets_total",
+      "in_packets_total",
+      "unique_dst_ports",
+      "unique_src_ports"
+    ],
+    "protocol_categories": [
+      "OTHER_0",
+      "TCP",
+      "UDP",
+      "__UNKNOWN__"
+    ],
+    "scaler_type": "standard"
+  },
+  "manifest_version": "1.0.0",
+  "model_architecture": "GraphTransformerEncoder",
+  "model_config_data": {
+    "attn_dropout": 0.1,
+    "beta": true,
+    "dropout": 0.1,
+    "edge_dim": 25,
+    "edge_hidden_dim": 64,
+    "embedding_dim": 64,
+    "heads": 4,
+    "hidden_dim": 64,
+    "node_dim": 8,
+    "num_layers": 2,
+    "proj_dim": 64
+  },
+  "reproducibility": {
+    "environment": {
+      "networkx": "3.6.1",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "python": "3.11.9",
+      "scikit_learn": "1.9.1",
+      "torch": "2.15.0+cpu",
+      "torch_cuda_available": "False",
+      "torch_geometric": "2.8.1"
+    },
+    "episode_seeds": [
+      42,
+      43,
+      44
+    ],
+    "nondeterminism_notes": "Global Python, NumPy, and CPU PyTorch RNG seeds plus explicit per-epoch/per-episode generators control initialization, splitting, augmentations, and sampling. torch.use_deterministic_algorithms(True) is not globally enabled for CPU PyG scatter compatibility.",
+    "seed": 42,
+    "split_seed": 42
+  },
+  "split_provenance": {
+    "known_classes": [
+      "BENIGN",
+      "Web Attack \u2013 Brute Force",
+      "Web Attack \u2013 XSS"
+    ],
+    "skipped_stage_b_classes": [],
+    "split_counts": {
+      "known_support_edges": 15,
+      "known_test_edges": 4001,
+      "novel_adaptation_pool_edges": 0,
+      "novel_query_edges": 0,
+      "pretrain_edges": 12000,
+      "train_edges": 12000,
+      "unlabeled_edges": 0,
+      "val_edges": 3999,
+      "window_edges": 20000,
+      "zero_day_eval_edges": 0
+    },
+    "support_flow_id_count": 15,
+    "support_flow_ids": [
+      56508,
+      57613,
+      60223,
+      61241,
+      61998,
+      62059,
+      62361,
+      62368,
+      66448,
+      66504,
+      72402,
+      74904,
+      75744,
+      76167,
+      76265
+    ],
+    "support_flow_ids_sha256": "1eebc549cf3314b7171b53337a0c5ff39fff4128dd6f91ddaa3848e9e3d4f67a",
+    "support_source_view": "train_view_slice",
+    "withheld_classes": [],
+    "zero_day_protocol": "strict_unseen"
+  },
+  "status": "completed",
+  "training_config": {
+    "augmentation": {
+      "edge_dropout_p": 0.1,
+      "edge_feature_mask_p": 0.15,
+      "enable_feature_noise": false,
+      "feature_noise_std": 0.0,
+      "node_feature_mask_p": 0.1
+    },
+    "completed_epochs": 10,
+    "final_train_loss": 3.3131041526794434,
+    "final_val_loss": 3.243150472640991,
+    "global_step": 10,
+    "ssl": {
+      "early_stopping_min_delta": 0.0001,
+      "early_stopping_patience": 5,
+      "epochs": 10,
+      "grad_clip_norm": 1.0,
+      "learning_rate": 0.001,
+      "max_negatives": 128,
+      "temperature": 0.2,
+      "use_scheduler": true,
+      "weight_decay": 0.0001
+    },
+    "stopped_early": false
+  },
+  "window_selection": {
+    "coverage_achieved": true,
+    "dominant_class": "BENIGN",
+    "dominant_class_ratio": 0.9788,
+    "label_distribution": {
+      "BENIGN": 19576,
+      "Web Attack \u2013 Brute Force": 212,
+      "Web Attack \u2013 XSS": 212
+    },
+    "missing_or_invalid_timestamp_count": 0,
+    "representative_disclaimer": "Single bounded chronological window (max_flows <= configured bound). Does not represent the entire underlying capture or dataset distribution.",
+    "selected_flows": 20000,
+    "total_candidate_flows": 170366,
+    "unlabeled_selected_count": 0,
+    "valid_timestamp_flows": 170366,
+    "warnings": [
+      "Class 'BENIGN' accounts for 97.9% of labeled window flows (exceeds burst_dominance_threshold=80%)."
+    ],
+    "window_duration_sec": 1680.0,
+    "window_end_ts": 1499336520.0,
+    "window_start_ts": 1499334840.0,
+    "withheld_classes_ignored": []
+  }
+}

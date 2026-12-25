@@ -1,4 +1,3 @@
-"""Structured error handling and exception registration."""
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -10,9 +9,7 @@ from app.schemas.common import ErrorResponse
 
 logger = get_logger(__name__)
 
-
 class AppException(Exception):
-    """Base application exception for predictable domain/service errors."""
 
     def __init__(
         self,
@@ -27,9 +24,7 @@ class AppException(Exception):
         self.error_code = error_code
         self.details = details
 
-
 def register_exception_handlers(app: FastAPI) -> None:
-    """Register centralized exception handlers on the FastAPI instance."""
 
     @app.exception_handler(AppException)
     async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:

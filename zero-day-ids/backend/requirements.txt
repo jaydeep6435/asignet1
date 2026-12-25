@@ -5,3 +5,14 @@ pydantic-settings>=2.6.0,<3.0.0
 sqlalchemy>=2.0.36,<3.0.0
 python-dotenv>=1.0.1,<2.0.0
 python-multipart>=0.0.12,<1.0.0
+scapy>=2.6.0,<3.0.0
+pandas>=2.2.0,<3.0.0
+numpy>=1.26.0,<3.0.0
+scikit-learn>=1.5.0,<2.0.0
+pyarrow>=18.0.0,<24.0.0
+joblib>=1.4.0,<2.0.0
+networkx>=3.3,<4.0
+# CPU-only PyTorch recommended on Windows: pip install --index-url https://download.pytorch.org/whl/cpu torch
+torch>=2.2.0,<3.0.0
+torch-geometric>=2.5.0,<3.0.0
+shap==0.51.0
