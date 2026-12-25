@@ -1,0 +1,74 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: aegisnet-backend:latest
+    container_name: aegisnet-backend
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Zero-Day IDS}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DEBUG: ${DEBUG:-false}
+      API_V1_PREFIX: ${API_V1_PREFIX:-/api/v1}
+      HOST: 0.0.0.0
+      PORT: ${PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./zero_day_ids.db}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-500}
+      DEFAULT_BASELINE_EXPERIMENT_ID: ${DEFAULT_BASELINE_EXPERIMENT_ID:-m462_cic_webattacks_src}
+      DEFAULT_MODEL_LINEAGE_ID: ${DEFAULT_MODEL_LINEAGE_ID:-}
+      OPERATOR_CREDENTIALS_JSON: ${OPERATOR_CREDENTIALS_JSON:-}
+      ENFORCE_TWO_PERSON_REVIEW: ${ENFORCE_TWO_PERSON_REVIEW:-true}
+    expose:
+      - "${PORT:-8000}"
+    volumes:
+      - ./backend/zero_day_ids.db:/app/backend/zero_day_ids.db
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./experiments:/app/experiments
+      - ./backups:/app/backups
+    networks:
+      - aegisnet-net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; port = os.environ.get('PORT', '8000'); prefix = os.environ.get('API_V1_PREFIX', '/api/v1'); urllib.request.urlopen(f'http://127.0.0.1:{port}{prefix}/health', timeout=5).read()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+        VITE_MAX_UPLOAD_SIZE_MB: ${VITE_MAX_UPLOAD_SIZE_MB:-500}
+    image: aegisnet-frontend:latest
+    container_name: aegisnet-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - aegisnet-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  aegisnet-net:
+    driver: bridge
